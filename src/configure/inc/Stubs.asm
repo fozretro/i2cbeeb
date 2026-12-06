@@ -31,13 +31,12 @@
 	RTS
 }
 
-\ NOTE: TIME command has been removed from Commands.asm during extraction
-\ NOTE: TIMEZONE/SUMMERTIME have been removed from Configure.asm config table
-\       (base ROM TIME commands don't support timezone/DST)
-\ So RTC_readTimeString, OSW_timeCommand, CON_Timezone, CON_DST and all their
-\ helper routines are no longer needed
-
-\ BAUD/TV removed for AP6/Electron (#7); SET_Startup still applies NVRAM defaults on hard break
+\ NOTE: CONFIG_TIME=0 compiles out *TIME, TIMEZONE and SUMMERTIME.
+\       RTC_readTimeString, OSW_timeCommand, CON_Timezone and CON_DST are not
+\       included; SET_Startup still calls the reset stubs above.
+\ NOTE: CONFIG_BAUD, CONFIG_DATA, CONFIG_IGNORE, CONFIG_LOUD and CONFIG_TV
+\       compile out those *CONFIGURE terms. SET_Startup still applies the
+\       NVRAM defaults for them on a hard break.
 \ CON_FS and CON_PS are defined in Configure.asm, so no stubs needed
 
 \ Helper routines used by Configure.asm

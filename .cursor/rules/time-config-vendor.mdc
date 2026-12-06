@@ -1,48 +1,32 @@
 ---
-description: Time-Config vendored sources — layout, integration edits, and upstream sync
-globs: src/configure/**/*
+description: Time-Config shared sources — layout, flags, and upstream sync
+globs: src/configure/**/*,refs/Time-Config/ROM/**/*
 alwaysApply: false
 ---
 
-# Time-Config vendored code
+# Time-Config shared sources
 
-Upstream: [Time & Config. on Codeberg](https://codeberg.org/Barneyntd/Time-Config.) — vendored `ROM/*.asm` under `src/configure/`. Pinned commit in `src/configure/inc/Configure.inc`.
+Upstream: [Time & Config. on Codeberg](https://codeberg.org/Barneyntd/Time-Config.). `./bin/build.sh` runs `bin/time-config/fetch.sh`, which checks out the commit in `bin/time-config/PIN` under `refs/Time-Config` (gitignored).
 
 ## Layout
 
 | Path | Role |
 |------|------|
-| **`src/configure/*.asm`** | Vendored Time-Config `ROM/*.asm` files — **same filenames** as upstream, same labels and structure, **minimal integration edits only** |
-| **`src/configure/inc/`** | **I2CBeeb additions only** — not upstream files |
+| **`refs/Time-Config/ROM/{Header,Settings,Strings,Commands,Configure}.asm`** | Shared files. Included from `src/configure/inc/Configure.inc`. Do not copy them back into `src/configure/`. |
+| **`src/configure/inc/`** | **I2CBeeb only** — include order, flags, PCF8583 `NVRAM.asm`, ROM-header stubs, clock stubs |
 
-**`inc/` contents:** `Configure.inc` (include order), `NVRAM.asm` (PCF8583 backend, replaces upstream `VIA.asm`), `Constants.asm` (ROM header stubs), `Stubs.asm` (clock/timezone stubs).
+`Configure.inc` sets `I2CBEEB = 1` and turns off `CONFIG_TIME`, `CONFIG_BAUD`, `CONFIG_DATA`, `CONFIG_IGNORE`, `CONFIG_LOUD` and `CONFIG_TV` before the includes. Time & Config's `TnC.asm` sets the opposite (`I2CBEEB = 0`, every `CONFIG_*` = 1) and is not included here.
 
-## Vendored root files
+## What the flags change
 
-| File | Upstream | Notes |
-|------|----------|-------|
-| `Header.asm` | `ROM/Header.asm` | Constants + `.notCommand` OSBYTE &A1/&A2 slice; ROM header and other `.ROM_service` branches live in `I2CBeeb.asm` |
-| `Settings.asm` | `ROM/Settings.asm` | |
-| `Strings.asm` | `ROM/Strings.asm` | |
-| `Commands.asm` | `ROM/Commands.asm` | `TIME` removed |
-| `Configure.asm` | `ROM/Configure.asm` | TIMEZONE/SUMMERTIME removed; Electron AP6 edits |
+- **`I2CBEEB`** — no ROM header or `*HELP`, no `*INSERT`/`*UNPLUG`/`*ROMS`, no tube/filing-system/language service calls, AP6 defaults (MODE 6, NOTUBE, station 1), init marker at NVRAM 17, OSBYTE `&A1` size reply, no keyboard-link scan.
+- **`CONFIG_LOUD`** — `LOUD` / `QUIET`. Same pattern for `CONFIG_BAUD`, `CONFIG_DATA`, `CONFIG_IGNORE`, `CONFIG_TV`, and `CONFIG_TIME` (`*TIME`, `TIMEZONE`, `SUMMERTIME`).
 
-**Not vendored:** `Roms.asm` (ROM Manager owns `*INSERT`/`*UNPLUG`), `VIA.asm` (→ `inc/NVRAM.asm`), clock/`Time.asm` tree (stubbed in `inc/Stubs.asm`).
-
-## What we borrow vs I2CBeeb-owned
-
-- **From Time-Config:** `*CONFIGURE`, `*STATUS`, `SET_Startup`, NVRAM byte layout, OSBYTE &A1/&A2 handler logic (`Header.asm` `.notCommand`).
-- **Not from Time-Config:** clock commands, OSWORD 14/15, `*HELP` timestrings — `I2CBeeb.asm` + Martin RTC code.
-- **Wiring:** `I2CBeeb.asm` service 7 (`A=7`) → `JMP notCommand`. `*CONFIGURE`/`*STATUS` → wrappers → `CON_Configure` / `CON_Status`.
+`Strings.asm` is included as upstream writes it. `Roms.asm`, `VIA.asm` and the clock sources are not included. `inc/NVRAM.asm` supplies `FRAM_readByte` / `FRAM_writeByte`. `inc/Stubs.asm` supplies the clock reset calls `SET_Startup` still makes.
 
 ## Editing rules
 
-1. **No integration banners** in vendored `src/configure/*.asm` — match upstream file tone (open with constants or code, not AP6/I2CBeeb preamble essays).
-2. **Preserve upstream shape** — keep original labels, control flow, and file boundaries so diffs against Codeberg `ROM/*.asm` stay meaningful. Prefer wiring from `I2CBeeb.asm` or `inc/` over renaming or restructuring vendored code.
-3. **Minimal integration edits** — only what attachment to I2CBeeb requires (omitted sections, duplicate equates defined elsewhere, platform swaps). No drive-by refactors.
-4. **I2CBeeb-only code** lives in `src/configure/inc/`, not new root files unless vendoring another upstream module.
-5. **Upstream sync:** source of truth is [Time & Config. on Codeberg](https://codeberg.org/Barneyntd/Time-Config.) (`ROM/*.asm`). Clone or fetch that repo locally when diffing or preparing a PR back upstream; pinned commit in `src/configure/inc/Configure.inc`. `bin/time-config/extract.sh` is historical reference only (not run by build). Contributions back to Time-Config are tracked separately (GitHub issue).
-
-## Include order
-
-See `src/configure/inc/Configure.inc`: `inc/` stubs/constants → `inc/NVRAM.asm` → vendored root files.
+1. Behaviour that both ROMs compile goes in the shared files, behind a flag whose default in `TnC.asm` keeps the Time & Config ROM byte-identical.
+2. I2CBeeb-only code stays in `src/configure/inc/`. Do not add a second copy of a shared file under `src/configure/`.
+3. After a shared-file edit, `./bin/time-config/verify-rom.sh` must pass (Time & Config ROM matches `origin/main`), and the I2CBeeb configure ROMs (`C.I2CEAP6`, `T.I2CEAP6`) must stay byte-identical unless the change is meant to alter them.
+4. Bump `bin/time-config/PIN` only when the shared commit is the one the build should include. Until the Codeberg pull request is merged, that commit is branch `i2cbeeb-shared`.

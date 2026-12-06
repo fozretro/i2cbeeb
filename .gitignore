@@ -35,8 +35,8 @@ out.ssd
 # Reference repositories
 /refs
 
-# Time-Config: sources are vendored under src/configure/ (tracked in git).
-# bin/time-config/extract.sh is kept for reference when diffing upstream.
+# Time-Config: fetched by bin/time-config/fetch.sh at the commit in bin/time-config/PIN.
+# src/configure/inc/ includes selected ROM/*.asm files from that checkout.
 
 # ROM Manager build temporary files
 bin/buildrommanager/tmp/

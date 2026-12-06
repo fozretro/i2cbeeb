@@ -5,6 +5,8 @@
 
 set -e
 
+"$(cd "$(dirname "$0")/../.." && pwd)/bin/time-config/fetch.sh"
+
 echo "Building I2CEAP6 ROM for relocation analysis..."
 
 # Create tmp directory
