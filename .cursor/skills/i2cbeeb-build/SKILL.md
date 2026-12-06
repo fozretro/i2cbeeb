@@ -9,7 +9,7 @@ Assume repo root `$REPO`; run shells from `$REPO` unless noted.
 
 ## Main I2CBeeb ROM pipeline
 
-1. **`./bin/build.sh`** starts with **`bin/time-config/fetch.sh`**, which checks out the Time‑Config commit in **`bin/time-config/PIN`** under **`refs/Time-Config`** (gitignored). **`src/configure/inc/Configure.inc`** sets `I2CBEEB` and the `CONFIG_*` switches and includes `Header.asm`, `Settings.asm`, `Strings.asm`, `Commands.asm` and `Configure.asm` from that checkout. I2CBeeb-only code stays in **`src/configure/inc/`**. Do not copy those asm files back into `src/configure/`.
+1. **`./bin/build.sh`** starts with **`bin/time-config/fetch.sh`**, which checks out the Time‑Config commit in **`bin/time-config/PIN`** under **`refs/Time-Config`** (gitignored). **`src/configure/inc/Configure.inc`** sets `STANDALONE`, the `CONFIG_*` switches, and the machine constants, then includes `Header.asm`, `Settings.asm`, `Strings.asm`, `Commands.asm` and `Configure.asm` from that checkout. I2CBeeb-only code stays in **`src/configure/inc/`**. Do not copy those asm files back into `src/configure/`.
 2. **`./bin/build.sh`** runs BeebAsm compiles **`src/I2CBeeb.asm`** for BBC / Electron / EAP6 and test/configure variants into **`src/out/`**, runs **standalone ROM unit tests** (`npm test`, on config-less `i2cb` / `i2ce` / `i2ceap6` + AP6 configure `i2ceap6c`), packages **`dist/`**, then runs **`./bin/buildap6/build.sh`** twice (unless **`--skip-ap6`**) for **`dist/ap6.rom`** (i2c + composite Vitest, 18 tests) and **`bin/buildap6/out/ap6-classic.rom`** followed by **`npm run test:classic-only`** (7 LANG/TUBE tests). Auto-builds Plus 1 Support / ROM Manager if their **`bin/build*/out/`** artefacts are missing. Pass **`--skip-testing`** to omit Vitest and AP6 smoke tests. **Uses:** `./bin/beebasm`, `./bin/mmbutils/beeb`, **`node`/`npm`** for tests.
 
 **Smoke check:** from `$REPO`, run `./bin/build.sh`; expect exits `0` and SSD/ROM artefacts updated under **`dist/`** (including **`ap6.rom`**) and **`dev/`** staging described in **`README.md`**. Classic amalgam test fixture under **`bin/buildap6/out/`** (gitignored).
@@ -54,7 +54,7 @@ Console labels like `AP1v131` / `AP6v134` may reflect **config** filenames; rely
 
 - Do not commit **`refs/`** clones or scratch (`/refs` is in **`.gitignore`**).
 - Do not commit **`node_modules/`**, **`bin/build*/out/`**, **`src/out/`** per **`.gitignore`**.
-- Shared Time-Config edits belong on branch **`i2cbeeb-shared`** in **`refs/Time-Config`**, behind `IF I2CBEEB` or `IF CONFIG_*`. **`./bin/time-config/verify-rom.sh`** must still match a build of **`origin/main`**. Then update **`bin/time-config/PIN`**.
+- Shared Time-Config edits belong on branch **`i2cbeeb-shared`** in **`refs/Time-Config`**, behind `IF STANDALONE` or `IF CONFIG_*`, or as machine constants set in **`TnC.asm`**. **`./bin/time-config/verify-rom.sh`** must still match a build of **`origin/main`**. Then update **`bin/time-config/PIN`**.
 
 ## Fast reference
 

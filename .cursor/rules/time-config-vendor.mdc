@@ -15,12 +15,16 @@ Upstream: [Time & Config. on Codeberg](https://codeberg.org/Barneyntd/Time-Confi
 | **`refs/Time-Config/ROM/{Header,Settings,Strings,Commands,Configure}.asm`** | Shared files. Included from `src/configure/inc/Configure.inc`. Do not copy them back into `src/configure/`. |
 | **`src/configure/inc/`** | **I2CBeeb only** — include order, flags, PCF8583 `NVRAM.asm`, ROM-header stubs, clock stubs |
 
-`Configure.inc` sets `I2CBEEB = 1` and turns off `CONFIG_TIME`, `CONFIG_BAUD`, `CONFIG_DATA`, `CONFIG_IGNORE`, `CONFIG_LOUD` and `CONFIG_TV` before the includes. Time & Config's `TnC.asm` sets the opposite (`I2CBEEB = 0`, every `CONFIG_*` = 1) and is not included here.
+`Configure.inc` sets `STANDALONE = 0`, turns off `CONFIG_ROMS` and the other `CONFIG_*` switches, and sets the machine constants (`NVR_NVRSize`, `DEFAULT_MODE`, `DEFAULT_TUBE`, Econet station, `SCAN_LINKS`) before the includes. Time & Config's `TnC.asm` sets the opposite (`STANDALONE = 1`, every `CONFIG_*` = 1, full-size NVRAM, link scan on) and is not included here.
 
-## What the flags change
+## What the switches change
 
-- **`I2CBEEB`** — no ROM header or `*HELP`, no `*INSERT`/`*UNPLUG`/`*ROMS`, no tube/filing-system/language service calls, AP6 defaults (MODE 6, NOTUBE, station 1), init marker at NVRAM 17, OSBYTE `&A1` size reply, no keyboard-link scan.
+- **`STANDALONE = 0`** — no ROM header or `*HELP`, no command dispatcher, no tube/filing-system/language service calls, no hard-break flag.
+- **`CONFIG_ROMS = 0`** — no `*INSERT` / `*UNPLUG` / `*ROMS`, and no unplug-on-break.
 - **`CONFIG_LOUD`** — `LOUD` / `QUIET`. Same pattern for `CONFIG_BAUD`, `CONFIG_DATA`, `CONFIG_IGNORE`, `CONFIG_TV`, and `CONFIG_TIME` (`*TIME`, `TIMEZONE`, `SUMMERTIME`).
+- **Machine constants** — NVRAM size, default MODE and TUBE, Econet station, and whether `CON_ReadKeySwitches` reads the keyboard links. A store smaller than 256 bytes makes OSBYTE `&A1` with `X=255`, `Y=49` return `NVRAM_SIZE`.
+
+The `*STATUS` alternative-group walk is selected by `FIX_STATUS_SKIP`. Time & Config leaves it at 0, which is the walk in the current ROM. I2CBeeb sets it to 1 so the AP6 ROM keeps the walk it already ships. A later change can make that walk the only one.
 
 `Strings.asm` is included as upstream writes it. `Roms.asm`, `VIA.asm` and the clock sources are not included. `inc/NVRAM.asm` supplies `FRAM_readByte` / `FRAM_writeByte`. `inc/Stubs.asm` supplies the clock reset calls `SET_Startup` still makes.
 
