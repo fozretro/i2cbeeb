@@ -126,10 +126,13 @@
 
 		INCLUDE INCTARGET
 
+\ The configure build takes these from Time & Config Header.asm.
+IF INC_CONFIG=0
 OSASCI	=	$FFE3		\print A to screen
 OSWRCH	=	$FFEE		\write A to output stream
 OSNEWL	=	$FFE7		\print new line
 OSBYTE	=	$FFF4		\OSBYTE
+ENDIF
 OSRDCH	=	$FFE0		\read character from input stream
 OSW_A	=	$EF			\A at time of unknown OSWORD call
 OSW_X	=	$F0			\X at .....
