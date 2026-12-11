@@ -51,8 +51,6 @@ Important Distribution Note
 
 This repository `/dist` folder contains version **v3.2** and above of the **I2CBeeb** ROM. If you need the official I2CBeeb ROMs **v3.1**, see [thread](https://stardot.org.uk/forums/viewtopic.php?t=10966) for other variants. Looking forward, since this repo supports building all variants of the ROM, one option is this repository may become the main I2CBeeb repository in the future, or it may reside some other place. Currently the source code is only shared by Martin as attachments on StarDot and in this repository per his kind permission.
 
-Time & Config sources are included from a pinned commit of that repository (`bin/time-config/PIN`), checked out under `refs/Time-Config` when you build. The build includes `Header.asm`, `Settings.asm`, `Strings.asm`, `Commands.asm` and `Configure.asm` only. `src/configure/inc/Configure.inc` sets `STANDALONE`, the `CONFIG_*` switches, and the machine constants (NVRAM size, MODE, TUBE, Econet station, keyboard links). It also sets `FIX_STATUS_SKIP` so `*STATUS` keeps the group walk already in the AP6 ROM. The AP6 storage layer stays in `src/configure/inc/`. With the symbols left at the defaults in Time & Config's `TnC.asm`, that project's ROM image is unchanged, including its original `*STATUS` walk. For more information and documentation on Time & Config ROM features, readers should refer to the [Time & Config. repository](https://codeberg.org/Barneyntd/Time-Config.) directly.
-
 I2C Devices Supported
 ---------------------
 
@@ -98,6 +96,14 @@ Persisted settings set by `*CONFIGURE` live in PCF8583 NVRAM and are applied to 
 
 Building
 --------
+
+### Time & Config sources
+
+The build checks out the commit in `bin/time-config/PIN` under `refs/Time-Config`. It includes `Header.asm`, `Settings.asm`, `Strings.asm`, `Commands.asm`, and `Configure.asm` from that checkout.
+
+`src/configure/inc/Configure.inc` sets `STANDALONE`, the `CONFIG_*` switches, and the machine constants (NVRAM size, MODE, TUBE, Econet station, keyboard links). It also sets `FIX_STATUS_SKIP` so `*STATUS` keeps the group walk already in the AP6 ROM. The AP6 storage layer stays in `src/configure/inc/`.
+
+With those symbols left at the defaults in Time & Config's `TnC.asm`, that ROM image is unchanged, including its original `*STATUS` walk. Feature documentation is in the [Time & Config. repository](https://codeberg.org/Barneyntd/Time-Config.).
 
 Build with `./bin/build.sh` and this will compile using BeebAsm all three targets for BBC Micro, Acorn Electron and Acorn Electron Plus 1 AP6 in `/dist`. It will also update `/dev/eap6` and `/dev/roms`; these folders work with virtual file systems such as the one in b-em and are supported by UPURSFS, so build output can be loaded and tested on a target machine. The `dev/eap6` folder also receives dev utilities from the AP6 build SSD: `COLD` (6502 executable from `COLD.asm`) and tokenised BASIC files `NVList`, `RTCTest`, and `RTCRead` (via `PUTBASIC`). See [Electron COLD Utility](#electron-cold-utility).
 
