@@ -3,6 +3,30 @@ I2CBeeb Developer Diary
 
 A reverse-chronological log of development status and milestones for the I2CBeeb ROM project. See the [README](README.md) for current usage, build, and feature documentation.
 
+Status - Release v3.3 In Progress - Time & Config Sources Included from Upstream (12 Dec 2026)
+----------------------------------------------------------------------------------------------
+
+I worked with Barney Hilken, author of [Time & Config.](https://codeberg.org/Barneyntd/Time-Config.), on a pull request so the I2CBeeb build can include selected parts of his ROM source instead of keeping hardcoded copies. [Pull request 1](https://codeberg.org/Barneyntd/Time-Config./pulls/1) adds compile-time switches so his ROM stays byte-identical when those switches are left at his defaults, and the AP6 configure ROM keeps the behaviour it already ships. He has given his permission for this use. That permission is for this project. Nobody should infer that embedding his source is acceptable in any other case.
+
+Until he merges that request, this branch pins the commit on `enable-code-embedding`. Once it is on his `main`, the pin moves to a commit there. That was the dependency I was waiting on. v3.3 can then start its journey toward being merged.
+
+Applying the Slot 12 Fix at Dave Hitchens' (1 Dec 2026)
+-------------------------------------------------------
+
+I visited Dave Hitchens to apply the slot 12 fixes to my Plus 1 and AP6 boards. We got one done, and it works with Dave's reproduction Plus 1 and AP6. The original Acorn Plus 1 with an AP6 is not taking the fix. Dave is investigating that combination further.
+
+Slot 12 ROM Failure — IC9, Not the ROM (Nov 2026)
+-------------------------------------------------
+
+I worked with Dave Hitchens to find out why the ROM fails in slot 12. The cause is the hardware and the programmable chip IC9, not the ROM image. A small bodge wire and an update to IC9 make it work.
+
+In Dave's words:
+
+The problem:
+When writing to &FCD6 the nWR line is active before the data settles! This can, and obviously does, cause problems. If writing to RAM it isn’t really an issue as the needed data is there long enough to ensure it’s correct at the end of the write cycle. This issue is usually corrected by using PHI2 to ensure the data is stable when PHI2 becomes high.
+
+Unfortunately PHI2 isn't available on the AP6, but, RD and WR is. As it happens both RD and WR, entering the AP6, are gated with PHI2 on the Plus 1. RD/PHI2 was already used in the address decoding but not WR/PHI2. The cure was adding WR/PHI2 to the (fortunate) spare pin in the PLD that decodes &FCxx.
+
 OSWORD &0E (14) — Reconciling JGH's `RTCRead.bas` With Real Hardware (Jun 2026)
 -------------------------------------------------------------------------------
 
