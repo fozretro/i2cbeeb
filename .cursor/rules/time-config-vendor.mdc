@@ -33,4 +33,4 @@ The `*STATUS` alternative-group walk is selected by `FIX_STATUS_SKIP`. Time & Co
 1. Behaviour that both ROMs compile goes in the shared files, behind a flag whose default in `TnC.asm` keeps the Time & Config ROM byte-identical.
 2. I2CBeeb-only code stays in `src/configure/inc/`. Do not add a second copy of a shared file under `src/configure/`.
 3. After a shared-file edit, `./bin/time-config/verify-rom.sh` must pass (Time & Config ROM matches `origin/main`), and the I2CBeeb configure ROMs (`C.I2CEAP6`, `T.I2CEAP6`) must stay byte-identical unless the change is meant to alter them.
-4. Bump `bin/time-config/PIN` only when the shared commit is the one the build should include. Until the Codeberg pull request is merged, that commit is branch `i2cbeeb-shared`.
+4. Bump `bin/time-config/PIN` only when the shared commit is the one the build should include. Until the Codeberg pull request is merged, that commit is branch `enable-code-embedding`.

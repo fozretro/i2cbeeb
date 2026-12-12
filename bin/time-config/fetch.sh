@@ -30,7 +30,7 @@ fi
 
 if ! have_pin; then
     echo "Error: Time-Config commit $PIN is not in $DIR." >&2
-    echo "That commit is branch i2cbeeb-shared until it is merged upstream." >&2
+    echo "That commit is branch enable-code-embedding until it is merged upstream." >&2
     echo "Push the branch and open the Codeberg pull request, or point bin/time-config/FORK at a remote that already has it." >&2
     exit 1
 fi

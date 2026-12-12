@@ -54,7 +54,7 @@ Console labels like `AP1v131` / `AP6v134` may reflect **config** filenames; rely
 
 - Do not commit **`refs/`** clones or scratch (`/refs` is in **`.gitignore`**).
 - Do not commit **`node_modules/`**, **`bin/build*/out/`**, **`src/out/`** per **`.gitignore`**.
-- Shared Time-Config edits belong on branch **`i2cbeeb-shared`** in **`refs/Time-Config`**, behind `IF STANDALONE` or `IF CONFIG_*`, or as machine constants set in **`TnC.asm`**. **`./bin/time-config/verify-rom.sh`** must still match a build of **`origin/main`**. Then update **`bin/time-config/PIN`**.
+- Shared Time-Config edits belong on branch **`enable-code-embedding`** in **`refs/Time-Config`**, behind `IF STANDALONE` or `IF CONFIG_*`, or as machine constants set in **`TnC.asm`**. **`./bin/time-config/verify-rom.sh`** must still match a build of **`origin/main`**. Then update **`bin/time-config/PIN`**.
 
 ## Fast reference
 
